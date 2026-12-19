@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Space Adventure</title>
+<style>
+body {
+  background: black;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+canvas {
+  background: #080820;
+  border: 2px solid cyan;
+}
+button {
+  padding: 12px 25px;
+  background: cyan;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h1>🚀 SPACE ADVENTURE</h1>
+<p>Move your spaceship and avoid the enemies!</p>
+
+<canvas id="game" width="350" height="450"></canvas>
+<br><br>
+<button onclick="startGame()">START GAME</button>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let player = { x: 165, y: 390, size: 25 };
+let enemies = [];
+let score = 0;
+let running = false;
+
+function startGame() {
+  player.x = 165;
+  enemies = [];
+  score = 0;
+  running = true;
+  gameLoop();
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowLeft") player.x -= 20;
+  if (e.key === "ArrowRight") player.x += 20;
+});
+
+canvas.addEventListener("touchmove", function(e) {
+  const rect = canvas.getBoundingClientRect();
+  player.x = e.touches[0].clientX - rect.left - 12;
+  e.preventDefault();
+}, {passive:false});
+
+function gameLoop() {
+  if (!running) return;
+
+  ctx.clearRect(0, 0, 350, 450);
+
+  ctx.fillStyle = "white";
+  ctx.font = "18px Arial";
+  ctx.fillText("Score: " + score, 10, 25);
+
+  ctx.font = "28px Arial";
+  ctx.fillText("🚀", player.x, player.y);
+
+  if (Math.random() < 0.03) {
+    enemies.push({x: Math.random()*320, y: 0});
+  }
+
+  for (let enemy of enemies) {
+    enemy.y += 3;
+    ctx.font = "25px Arial";
+    ctx.fillText("☄️", enemy.x, enemy.y);
+
+    if (
+      enemy.x < player.x + 25 &&
+      enemy.x + 25 > player.x &&
+      enemy.y > player.y - 20 &&
+      enemy.y < player.y + 20
+    ) {
+      running = false;
+      alert("Game Over! Your score: " + score);
+      return;
+    }
+  }
+
+  enemies = enemies.filter(enemy => enemy.y < 470);
+  score++;
+
+  requestAnimationFrame(gameLoop);
+}
+
+</script>
+</body>
+</html>
